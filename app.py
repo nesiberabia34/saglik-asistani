@@ -165,7 +165,7 @@ def gemini_ozetle(sorgu, kaynaklar_df):
         return "⚠️ `GEMINI_API_KEY` ayarlanmamış. Streamlit Cloud → Settings → Secrets bölümünden anahtarını ekleyebilirsin. Aşağıdaki kaynaklardan ham bilgileri inceleyebilirsin."
 
     genai.configure(api_key=api_key)
-    model = genai.GenerativeModel("gemini-2.5-flash-lite")
+    model = genai.GenerativeModel("gemini-3.5-flash-lite")
 
     baglam = ""
     for i, (_, row) in enumerate(kaynaklar_df.iterrows(), 1):
@@ -205,11 +205,30 @@ with st.sidebar:
 if "mesajlar" not in st.session_state:
     st.session_state.mesajlar = []
 
+# Örnek soru butonları (sadece sohbet boşken görünür)
+if not st.session_state.mesajlar:
+    st.markdown("##### 💡 Hızlı Başlangıç — Bir örnek soru seçebilirsin:")
+    ornekler = [
+        "Parol ne işe yarar, nasıl kullanılır?",
+        "Yanık durumunda ilk yardım nasıl yapılır?",
+        "Augmentin yan etkileri nelerdir?",
+        "Ferritin düşüklüğü nedir?",
+    ]
+    cols = st.columns(2)
+    secilen_ornek = None
+    for i, ornek in enumerate(ornekler):
+        if cols[i % 2].button(ornek, use_container_width=True):
+            secilen_ornek = ornek
+else:
+    secilen_ornek = None
+
 for mesaj in st.session_state.mesajlar:
     with st.chat_message(mesaj["rol"]):
         st.markdown(mesaj["icerik"])
 
 sorgu = st.chat_input("Örn: Parol ne işe yarar? / Yanık durumunda ilk yardım nasıl yapılır?")
+if secilen_ornek:
+    sorgu = secilen_ornek
 
 if sorgu:
     st.session_state.mesajlar.append({"rol": "user", "icerik": sorgu})
@@ -229,3 +248,4 @@ if sorgu:
                     st.divider()
 
     st.session_state.mesajlar.append({"rol": "assistant", "icerik": yanit})
+    st.rerun()
